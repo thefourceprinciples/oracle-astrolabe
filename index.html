@@ -117,7 +117,7 @@
       font-size: 0.82rem;
       line-height: 1.4;
     }
-    textarea { min-height: 62px; resize: vertical; }
+    textarea { min-height: 60px; resize: vertical; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
     button {
       background: rgba(192, 132, 252, 0.14);
@@ -239,6 +239,18 @@
       </div>
 
       <div class="lexicon-card" id="lexicon-display"></div>
+
+      <h2>
+        <span>Divination Atlas Live Search (Gist Taxonomy → Heaven Dial)</span>
+        <span id="atlas-count" style="color:var(--gold);">CONNECTING...</span>
+      </h2>
+      <div class="control-box">
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="atlas-search" placeholder="Search 20 major systems (e.g., I Ching, Ifa, Geomancy, Scrying, Augury, Tarot)..." oninput="filterDivinationAtlas()" />
+          <button onclick="loadSelectedAtlasToDial()">Load to Dial</button>
+        </div>
+        <select id="atlas-results" size="3" style="font-family:var(--font-mono); font-size:0.74rem;"></select>
+      </div>
 
       <h2>
         <span>5. Four-Movement Practice (Lectio → Meditatio → Oratio → Anastasis)</span>
@@ -371,9 +383,21 @@
             tmr_cue: "Steady flame, quiet mind; transform tension into warmth for others."
           }
         ]
+      },
+      {
+        pack_name: "6. Divination Atlas — Functional Clusters & Ethics (Appendix E)",
+        category: "Cross-Cultural Uncertainty Technology (TIER S)",
+        entries: [
+          {
+            term: "Core Formula: Uncertainty + Constraint + Symbol + Interpretation + Action",
+            source: "The Divination Atlas · Sections 1, 10 & Appendix E",
+            teaching: "Divination organizes uncertainty across 6 functional clusters (Decision, Diagnosis, Timing, Legitimacy, Reframing, Crisis Response) and 4 archetypes (Sign Reader, Lot Engine, Vision Channel, Corpus Interpreter)—never replacing human agency or empirical evidence.",
+            practice_prompt: "Which cluster matches your situation right now (Decision, Timing, or Reframing)—and what action remains yours?",
+            tmr_cue: "This symbol offers one way to think; it is guidance, not command or destiny."
+          }
+        ]
       }
     ];
-
     let allPacks = [...BUILTIN_PACKS];
     let currentPackIdx = 0;
     let currentEntryIdx = 0;
@@ -441,6 +465,7 @@
       document.getElementById("dial-deg").textContent = `${dialAngle}° · HOROS LOCKED`;
       drawAstrolabe();
     }
+
     let audioCtx = null;
     let leftOsc = null, rightOsc = null, noiseNode = null, masterGain = null;
 
@@ -528,7 +553,6 @@
       const st = document.getElementById("entrain-status");
       if (st) { st.textContent = "OFF"; st.style.color = "var(--muted)"; }
     }
-
     let activeTimer = null;
     let tickCount = 0;
 
@@ -584,6 +608,7 @@
       document.body.classList.toggle("low-lux");
       document.getElementById("lowlux-btn").classList.toggle("active");
     }
+
     function populatePackDropdown() {
       const sel = document.getElementById("pack-select");
       sel.innerHTML = allPacks.map((p, idx) => `<option value="${idx}">${p.pack_name}</option>`).join("");
@@ -628,6 +653,67 @@
         <div class="lex-tmr">TMR CUE: "${item.tmr_cue}"</div>
       `;
     }
+    const ATLAS_GIST_URL = "https://githubusercontent.com";
+    let atlasEntries = [];
+
+    async function fetchDivinationAtlas() {
+      const badge = document.getElementById("atlas-count");
+      try {
+        const res = await fetch(ATLAS_GIST_URL);
+        if (!res.ok) throw new Error("Gist unavailable");
+        const md = await res.text();
+        const sections = md.split(/\n### 6\.\d+\s+/);
+        for (let i = 1; i < sections.length; i++) {
+          const lines = sections[i].split("\n");
+          const title = lines[0].trim();
+          const body = lines.slice(1).join("\n");
+          const cls = (body.match(/\*\*Class:\*\*\s*(.+)/) || [])[1] || "Comparative System";
+          const sig = (body.match(/\*\*Signal source:\*\*\s*(.+)/) || [])[1] || "Symbolic pattern";
+          const sub = (body.match(/\*\*Substrate:\*\*\s*(.+)/) || [])[1] || "Ritual medium";
+          const fn = (body.match(/\*\*Core function:\*\*\s*(.+)/) || [])[1] || "";
+          const fail = (body.match(/\*\*Failure modes:\*\*\s*([\s\S]*?)(?:\n\*\*|$)/) || [])[1]?.replace(/\n-\s*/g, ", ").replace(/^,\s*/, "") || "Projection & authority inflation";
+          atlasEntries.push({
+            term: `${title} (${cls})`,
+            source: `The Divination Atlas · Substrate: ${sub}`,
+            teaching: `${fn} Signal source: ${sig}. Watch failure modes: ${fail}.`,
+            practice_prompt: `Using ${title} strictly as a reflective mirror (Appendix E), what assumption or angle does this surface for your current Horos?`,
+            tmr_cue: `Uncertainty -> Ritualized Signal (${title}) -> Meaning -> Sovereign Choice.`
+          });
+        }
+        badge.textContent = `${atlasEntries.length} ATLAS SYSTEMS LIVE`;
+        filterDivinationAtlas();
+      } catch (_) {
+        badge.textContent = "OFFLINE CACHE";
+      }
+    }
+
+    function filterDivinationAtlas() {
+      const q = (document.getElementById("atlas-search")?.value || "").trim().toLowerCase();
+      const sel = document.getElementById("atlas-results");
+      if (!sel) return;
+      const matches = atlasEntries.filter(e => !q || `${e.term} ${e.source} ${e.teaching}`.toLowerCase().includes(q));
+      sel.innerHTML = matches.map(m => `<option value="${atlasEntries.indexOf(m)}">${m.term}</option>`).join("");
+      if (matches.length) sel.selectedIndex = 0;
+    }
+
+    function loadSelectedAtlasToDial() {
+      const sel = document.getElementById("atlas-results");
+      const entry = atlasEntries[Number(sel?.value)];
+      if (!entry) return;
+      let atlasPackIdx = allPacks.findIndex(p => p.pack_name.startsWith("Live Divination Atlas"));
+      if (atlasPackIdx === -1) {
+        allPacks.push({ pack_name: "Live Divination Atlas (Loaded System)", category: "Divination Atlas · Tier S", entries: [entry] });
+        atlasPackIdx = allPacks.length - 1;
+      } else {
+        allPacks[atlasPackIdx].entries = [entry];
+      }
+      currentPackIdx = atlasPackIdx;
+      currentEntryIdx = 0;
+      populatePackDropdown();
+      rotateDial(30);
+      renderEntry();
+      updateBlossom();
+    }
 
     function importCustomPack(event) {
       const file = event.target.files?.at(0);
@@ -639,11 +725,7 @@
           if (!data.pack_name || !Array.isArray(data.entries) || !data.entries.length) {
             throw new Error("Pack must include 'pack_name' and a non-empty 'entries' array.");
           }
-          allPacks.push({
-            pack_name: data.pack_name,
-            category: data.category || "Custom User Tradition",
-            entries: data.entries
-          });
+          allPacks.push({ pack_name: data.pack_name, category: data.category || "Custom User Tradition", entries: data.entries });
           currentPackIdx = allPacks.length - 1;
           currentEntryIdx = 0;
           populatePackDropdown();
@@ -661,15 +743,7 @@
         pack_name: "My Custom Contemplative / Elemental Pack",
         category: "Custom Tradition (TIER S)",
         epistemic_note: "Mirror & Lantern, Not Source",
-        entries: [
-          {
-            term: "Core Term or Symbol Name",
-            source: "Primary Text, Tradition, or Practice",
-            teaching: "Core contemplative insight or structural principle.",
-            practice_prompt: "One reflective question to ground attention in the present.",
-            tmr_cue: "Short 1-line return phrase."
-          }
-        ]
+        entries: [{ term: "Core Term", source: "Primary Text", teaching: "Core principle.", practice_prompt: "Reflective question.", tmr_cue: "Return phrase." }]
       };
       const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -726,6 +800,7 @@
     renderEntry();
     updateBlossom();
     drawAstrolabe();
+    fetchDivinationAtlas();
   </script>
 </body>
 </html>
