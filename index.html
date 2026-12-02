@@ -422,7 +422,7 @@
       ctx.translate(cx, cy);
       ctx.rotate((dialAngle * Math.PI) / 180);
 
-      const rings =;
+      const rings = new Array(126, 98, 70, 42);
       rings.forEach((r, idx) => {
         ctx.strokeStyle = idx === 0 ? "#c084fc" : (idx === 1 ? "#38bdf8" : "#fbbf24");
         ctx.lineWidth = idx === 0 ? 1.8 : 1.1;
