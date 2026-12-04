@@ -802,5 +802,72 @@
     drawAstrolabe();
     fetchDivinationAtlas();
   </script>
+  <script>
+(function initFourceScriptGatesBridge() {
+  const PACKS_ROOT = "https://github.io";
+  const REMOTE_CATALOG = {
+    pentacle: PACKS_ROOT + "fource-pentacle.pack.json",
+    "seven-gates": PACKS_ROOT + "seven-liturgical-gates.pack.json"
+  };
+
+  function adaptRingPackSchema(payload) {
+    if (payload && Array.isArray(payload.entries) && payload.pack_name) {
+      return payload;
+    }
+    const sectors = Array.isArray(payload?.sectors) ? payload.sectors : [];
+    return {
+      pack_name: payload?.title || payload?.packId || "Script-Gate Ring Pack",
+      category: payload?.tradition || "Fource Script-Gates · Tier S",
+      entries: sectors.map((sec) => ({
+        term: `${sec.glyph ? sec.glyph + " · " : ""}${sec.name} (${sec.operation || "Gate"})`,
+        source: payload?.title || "Fource Script-Gates",
+        teaching: sec.prompt || "",
+        practice_prompt: `Reflect on "${sec.operation || sec.name}" within your present Horos without overclaiming.`,
+        tmr_cue: sec.boundary || "Close the gate cleanly and return to ordinary life."
+      }))
+    };
+  }
+
+  async function fetchAndMountPack(targetUrl) {
+    try {
+      const response = await fetch(targetUrl, { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const adapted = adaptRingPackSchema(await response.json());
+      if (!adapted.entries.length) throw new Error("No entries found in pack");
+
+      allPacks.push(adapted);
+      currentPackIdx = allPacks.length - 1;
+      currentEntryIdx = 0;
+      populatePackDropdown();
+      rotateDial(30);
+      renderEntry();
+      updateBlossom();
+    } catch (err) {
+      console.error("[Script-Gates Remote Bridge]", err);
+    }
+  }
+
+  // Mount quick-load buttons next to "Next Ring →"
+  const nextRingBtn = document.querySelector('button[onclick="nextEntry()"]');
+  if (nextRingBtn && nextRingBtn.parentElement) {
+    const pentacleBtn = document.createElement("button");
+    pentacleBtn.textContent = "+ Pentacle (5)";
+    pentacleBtn.onclick = () => fetchAndMountPack(REMOTE_CATALOG.pentacle);
+
+    const sevenGatesBtn = document.createElement("button");
+    sevenGatesBtn.textContent = "+ 7 Liturgical Gates";
+    sevenGatesBtn.onclick = () => fetchAndMountPack(REMOTE_CATALOG["seven-gates"]);
+
+    nextRingBtn.parentElement.append(pentacleBtn, sevenGatesBtn);
+  }
+
+  // Handle ?pack=pentacle | ?pack=seven-gates | ?packUrl=https://...
+  const searchParams = new URLSearchParams(window.location.search);
+  const resolvedUrl = REMOTE_CATALOG[searchParams.get("pack")] || searchParams.get("packUrl");
+  if (resolvedUrl && resolvedUrl.startsWith("https://thefourceprinciples.github.io/fource-script-gates/")) {
+    fetchAndMountPack(resolvedUrl);
+  }
+})();
+</script>
 </body>
 </html>
