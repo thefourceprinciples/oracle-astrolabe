@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Oracle Study Astrolabe v2 — Contemplative Interface, Neural Entrainment &amp; Divination Atlas</title>
+  <title>Oracle Study Astrolabe v2.1 — Reflective Decision &amp; Contemplative Interface</title>
   <style>
     :root {
       --bg: #06090f;
@@ -169,14 +169,16 @@
 <body>
   <header>
     <div class="brand">
-      <h1>ORACLE ASTROLABE v2 // CONTEMPLATIVE &amp; DIVINATION ATLAS</h1>
-      <span class="badge">TIER S · HYPOTHESIS A (MIRROR &amp; LANTERN, NOT SOURCE)</span>
+      <h1 id="app-title">ORACLE ASTROLABE v2.1 // REFLECTIVE DECISION &amp; PATTERN ATLAS</h1>
+      <span class="badge" id="epistemic-badge">REFLECTIVE DECISION TOOL (NON-PREDICTIVE)</span>
     </div>
     <div class="btn-row">
+      <button id="vocab-btn" class="active" onclick="toggleVocabMode()">Mode: Plain English</button>
       <button id="lowlux-btn" onclick="toggleLowLux()">Low-Lux Amber</button>
       <button onclick="downloadBlankPack()">Blank Pack (.json)</button>
       <button onclick="document.getElementById('pack-file').click()">Import Pack (.json)</button>
       <input type="file" id="pack-file" accept=".json" style="display:none;" onchange="importCustomPack(event)" />
+      <button onclick="clearSessionData()">Clear Session</button>
       <button onclick="window.open('https://github.io', '_blank')">← Lumen</button>
     </div>
   </header>
@@ -184,18 +186,18 @@
   <main>
     <section class="panel">
       <h2>
-        <span>1. Heaven Dial &amp; Crosshairs</span>
-        <span id="dial-deg" style="color:var(--gold);">0° · HOROS LOCKED</span>
+        <span id="hdr-dial">1. Alignment Dial &amp; Crosshairs</span>
+        <span id="dial-deg" style="color:var(--gold);">0° · BOUNDARY LOCKED</span>
       </h2>
-      <canvas id="astrolabe-canvas" width="320" height="320" title="Click buttons below to rotate Heaven Dial"></canvas>
+      <canvas id="astrolabe-canvas" width="320" height="320" title="Click buttons below to rotate Alignment Dial"></canvas>
       <div class="btn-row" style="justify-content:center;">
         <button onclick="rotateDial(-15)">↺ -15°</button>
-        <button onclick="drawRandomLens()">🎲 Single-Lens Mirror Draw</button>
+        <button onclick="drawRandomLens()">🎲 Sample Perspective</button>
         <button onclick="rotateDial(15)">↻ +15°</button>
       </div>
 
       <h2>
-        <span>2. Web Audio Neural Entrainment</span>
+        <span>2. Web Audio Focus &amp; Entrainment</span>
         <span id="entrain-status" style="color:var(--muted);">OFF</span>
       </h2>
       <div class="control-box">
@@ -217,118 +219,144 @@
       </div>
 
       <h2>
-        <span>3. Breath &amp; Soft-Gaze Timer</span>
+        <span>3. Breath &amp; Visual Focus Timer</span>
         <span id="timer-readout" style="color:var(--teal);">READY</span>
       </h2>
       <div class="btn-row">
-        <button id="breath-btn" onclick="toggleBreathPacer()">4-4-6 Pneuma Breath</button>
-        <button onclick="startGazeTimer(180)">3m Soft-Gaze</button>
-        <button onclick="startGazeTimer(300)">5m Soft-Gaze</button>
+        <button id="breath-btn" onclick="toggleBreathPacer()">4-4-6 Breath Pacer</button>
+        <button onclick="startGazeTimer(180)">3m Still Focus</button>
+        <button onclick="startGazeTimer(300)">5m Still Focus</button>
         <button onclick="stopAllTimers()">Stop</button>
       </div>
     </section>
-
     <section class="panel">
       <h2>
-        <span>4. Active Tradition / Elemental Ring Pack</span>
-        <span id="pack-badge" style="color:var(--sky);">BUILT-IN</span>
+        <span id="hdr-pack">4. Active Perspective / Tradition Ring Pack</span>
+        <span id="pack-badge" style="color:var(--sky);">UNIVERSAL</span>
       </h2>
       <div style="display:flex; gap:6px;">
         <select id="pack-select" onchange="selectPack()"></select>
-        <button onclick="nextEntry()">Next Ring →</button>
+        <button onclick="nextEntry()">Next Lens →</button>
       </div>
 
       <div class="lexicon-card" id="lexicon-display"></div>
 
       <h2>
-        <span>Divination Atlas Live Search (Gist Taxonomy → Heaven Dial)</span>
+        <span id="hdr-atlas">Cross-Cultural Pattern &amp; Decision Systems Library</span>
         <span id="atlas-count" style="color:var(--gold);">CONNECTING...</span>
       </h2>
       <div class="control-box">
         <div style="display:flex; gap:6px;">
-          <input type="text" id="atlas-search" placeholder="Search 20 major systems (e.g., I Ching, Ifa, Geomancy, Scrying, Augury, Tarot)..." oninput="filterDivinationAtlas()" />
+          <input type="text" id="atlas-search" placeholder="Search 20 decision & pattern frameworks (e.g., I Ching, Ifa, Geomancy, Augury, Tarot)..." oninput="filterDivinationAtlas()" />
           <button onclick="loadSelectedAtlasToDial()">Load to Dial</button>
         </div>
         <select id="atlas-results" size="3" style="font-family:var(--font-mono); font-size:0.74rem;"></select>
       </div>
 
       <h2>
-        <span>5. Four-Movement Practice (Lectio → Meditatio → Oratio → Anastasis)</span>
-        <span style="color:var(--teal);">STEP-BY-STEP</span>
+        <span id="hdr-practice">5. Four-Step Clarity Protocol</span>
+        <span style="color:var(--teal);">AUTO-SAVED</span>
       </h2>
       <div class="control-box">
         <div>
-          <div class="lbl">MOVEMENT I · LECTIO / FOCUS — NAME THE UNCERTAINTY OR QUESTION</div>
-          <input type="text" id="in-topic" placeholder="What uncertainty, choice, or question are you bringing into stillness?" oninput="updateBlossom()" />
+          <div class="lbl" id="lbl-m1">STEP 1 · FOCUS — NAME THE DECISION OR UNCERTAINTY</div>
+          <input type="text" id="in-topic" placeholder="What choice, bottleneck, or question are you examining right now?" oninput="handlePracticeInput()" />
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div>
-            <div class="lbl">MOVEMENT II · HOROS (WHAT IS PRESENT &amp; KNOWN NOW)</div>
-            <textarea id="in-horos" placeholder="Concrete facts, breath, and what is within your hands today..." oninput="updateBlossom()"></textarea>
+            <div class="lbl" id="lbl-m2">STEP 2 · CONCRETE FACTS (WHAT IS KNOWN &amp; IN CONTROL)</div>
+            <textarea id="in-horos" placeholder="Verified facts, current resources, and what you directly control today..." oninput="handlePracticeInput()"></textarea>
           </div>
           <div>
-            <div class="lbl">MOVEMENT III · DIABOLOS (PROJECTIONS TO RELEASE)</div>
-            <textarea id="in-diabolos" placeholder="Scattered fears or imagined futures outside the Frontier..." oninput="updateBlossom()"></textarea>
+            <div class="lbl" id="lbl-m3">STEP 3 · UNVERIFIED NOISE (ASSUMPTIONS TO RELEASE)</div>
+            <textarea id="in-diabolos" placeholder="Worst-case stories, guesswork, or distractions outside your control..." oninput="handlePracticeInput()"></textarea>
           </div>
         </div>
         <div>
-          <div class="lbl">MOVEMENT IV · ANASTASIS — ONE GROUNDED ACTION RIGHT NOW</div>
-          <input type="text" id="in-step" placeholder="One faithful, concrete step to take upon rising..." oninput="updateBlossom()" />
+          <div class="lbl" id="lbl-m4">STEP 4 · NEXT GROUNDED ACTION (REVERSIBLE STEP NOW)</div>
+          <input type="text" id="in-step" placeholder="One concrete, practical step to take right now..." oninput="handlePracticeInput()" />
         </div>
       </div>
     </section>
 
     <section class="panel">
       <h2>
-        <span>6. Agape / Karuṇā — Sharing Coherence</span>
-        <span style="color:var(--gold);">OUTWARD OFFERING</span>
+        <span id="hdr-share">6. Constructive Impact &amp; Outward Value</span>
+        <span style="color:var(--gold);">SHARED CLARITY</span>
       </h2>
       <div>
-        <div class="lbl">HOW CAN THIS CLARITY SERVE ANOTHER PERSON TODAY?</div>
-        <textarea id="in-share" placeholder="e.g., Listen patiently to a friend, simplify a guide for someone else, or offer quiet encouragement..." oninput="updateBlossom()"></textarea>
+        <div class="lbl" id="lbl-share">HOW CAN THIS CLARITY HELP SOMEONE ELSE TODAY?</div>
+        <textarea id="in-share" placeholder="e.g., Give clear feedback to a teammate, listen patiently to a friend, or simplify a guide..." oninput="handlePracticeInput()"></textarea>
       </div>
 
       <h2>
-        <span>Shareable Blossom Card (Private Notes Stripped)</span>
+        <span>Shareable Summary Card (SHA-256 Stamped)</span>
         <span class="btn-row">
           <button onclick="copyBlossom()">Copy</button>
-          <button class="primary" onclick="downloadBlossom()">Share (.md)</button>
+          <button class="primary" onclick="downloadBlossom()">Export (.md)</button>
         </span>
       </h2>
       <pre class="blossom-out" id="blossom-preview"></pre>
 
-      <div class="control-box" style="font-size:0.74rem; color:var(--muted); line-height:1.45;">
-        <strong style="color:var(--gold);">Epistemic Boundary (UCMS Hypothesis A vs. B):</strong>
-        Symbols, elemental scrying (water/flame/mirror), and combinatorial draws act as <em>reflective mirrors</em> to quiet cognitive noise and surface internal priorities—never as supernatural prediction or external empirical proof.
+      <div class="control-box" id="epistemic-footer" style="font-size:0.74rem; color:var(--muted); line-height:1.45;">
+        <strong style="color:var(--gold);">Methodological Guardrail:</strong>
+        Structured prompts, rotational dials, and combinatorial draws serve as <em>reflective mirrors</em> to surface blind spots and clarify priorities—never as supernatural prediction or a substitute for empirical verification.
       </div>
     </section>
   </main>
   <script>
-    const BUILTIN_PACKS = [
+    const BUILTIN_PACKS = new Array(
+      {
+        pack_name: "0. Universal Clarity & Decision Framing (Default)",
+        category: "Domain-Agnostic Decision & Systems Thinking",
+        entries: new Array(
+          {
+            term: "First Principles & Present Boundary",
+            source: "Universal Decision Architecture · Lens 1",
+            teaching: "Anxiety thrives when imagined future scenarios get mixed up with concrete present facts. Separating what is empirically true right now from unverified speculation immediately restores agency.",
+            practice_prompt: "Strip away predictions: what are the three hardest, undeniable facts on the table right now?",
+            tmr_cue: "Hold the boundary. Separate verified facts from imagined noise."
+          },
+          {
+            term: "Blind-Spot Inversion & Second-Order Effects",
+            source: "Universal Decision Architecture · Lens 2",
+            teaching: "Every plan has an unexamined shadow side. Deliberately asking how your current assumption could fail—and what happens after the immediate outcome—reveals hidden constraints before they cost you.",
+            practice_prompt: "If your current favorite option fails six months from now, what will have been the most obvious cause?",
+            tmr_cue: "Test the blind spot; treat every symbol as a question, never a command."
+          },
+          {
+            term: "Minimum Viable Step & Reversibility",
+            source: "Universal Decision Architecture · Lens 3",
+            teaching: "When uncertainty is high, avoid irreversible all-or-nothing bets. Choose a small, reversible probe that generates real-world feedback without locking you into a corner.",
+            practice_prompt: "What is the smallest, safest action you can complete today that will give you real feedback?",
+            tmr_cue: "One clear, grounded step beats a hundred hypothetical plans."
+          }
+        )
+      },
       {
         pack_name: "1. Greek & Coptic Gospels (Entos Hymōn & Haplotēs)",
         category: "Contemplative Christian & Coptic Philology",
-        entries: [
+        entries: new Array(
           {
             term: "Entos Hymōn (ἐντὸς ὑμῶν) · Haplotēs (ἁπλότης)",
             source: "Luke 17:21 & Gospel of Thomas (Logion 3, 22)",
-            teaching: "The Kingdom is within and among you right now—not in anxious future chasing. Haplotēs (singleness of heart) heals the split between inner intention and outer action, cultivating awake vigilance (soope etetnetnhet).",
+            teaching: "The Kingdom is within and among you right now—not in anxious future chasing. Haplotēs (singleness of heart) heals the split between inner intention and outer action, cultivating awake vigilance.",
             practice_prompt: "Drop the search for distant signs. Where can you bring undivided, simple attention right now?",
             tmr_cue: "Hold the pattern. Do not pretend to be the source — enter haplotēs."
           },
           {
-            term: "Metanoia (μετάνοια) · Sperma Theou (σπέρμα θεοῦ) vs. Diabolos",
+            term: "Metanoia (μετάνοια) · Sperma Theou vs. Diabolos",
             source: "1 John 3:9 & Biblical Greek Philology",
-            teaching: "Hamartia means missing the mark; Diabolos means scattering apart. Metanoia is a 180-degree re-orientation of mind back toward the divine seed (Sperma Theou) planted within, culminating in Anastasis (rising awake).",
+            teaching: "Hamartia means missing the mark; Diabolos means scattering apart. Metanoia is a 180-degree re-orientation of mind back toward the divine seed planted within, culminating in rising awake.",
             practice_prompt: "What scattered 'what-if' story (Diabolos) can you release right now to turn back toward present love?",
             tmr_cue: "Gather what was scattered; turn toward the light of the Source."
           }
-        ]
+        )
       },
       {
         pack_name: "2. Tripartite Harmony (Soma · Psyche · Pneuma · Nous · Eukrasia)",
         category: "Hellenistic & Patristic Anthropology",
-        entries: [
+        entries: new Array(
           {
             term: "Anthropos · Ontos Anthropos · Eukrasia (εὐκρασία)",
             source: "Classical Philosophy & CUC Homeostasis (C = O·E·H·X)",
@@ -336,12 +364,12 @@
             practice_prompt: "Scan all four faculties: soften the body, lengthen the breath, calm emotion, and rest in quiet discernment.",
             tmr_cue: "Four faculties in eukrasia; coherence is well-tempered balance."
           }
-        ]
+        )
       },
       {
         pack_name: "3. Buddhist Mindfulness, Sati & Green/White Tārā",
         category: "Buddhist Sūtra & Vajrayāna Contemplative Practice",
-        entries: [
+        entries: new Array(
           {
             term: "Sati (सति) · Ānāpānasati · Green & White Tārā (तारा)",
             source: "Satipaṭṭhāna Sutta & Tārā Contemplative Tradition",
@@ -349,12 +377,12 @@
             practice_prompt: "Meet fear or uncertainty without fighting or feeding it: breathe steadily and dedicate clarity to all beings.",
             tmr_cue: "Swift clarity without fear; wisdom and compassion as two wings."
           }
-        ]
+        )
       },
       {
         pack_name: "4. Hermetic Nous, Zoroastrian Gētīg/Mēnōg & Levinas",
         category: "Perceptual Interface & Ethics of the Face",
-        entries: [
+        entries: new Array(
           {
             term: "Corpus Hermeticum (Nous) · Jān Cašm · Ethics of the Face",
             source: "Poimandres (CH I), Zoroastrian Ontology & Emmanuel Levinas",
@@ -362,12 +390,12 @@
             practice_prompt: "Test your insight by its fruit: how does it make you more patient and attentive to the next person you meet?",
             tmr_cue: "True ascent always returns in service to the Face of the Other."
           }
-        ]
+        )
       },
       {
         pack_name: "5. Elemental & Optical Interfaces (Hydromancy · Pyromancy · Mirror)",
         category: "UCMS Type III Perceptual Interfaces (Hypothesis A)",
-        entries: [
+        entries: new Array(
           {
             term: "Hydromancy & Catoptromancy (Still Water & Dark Mirror Interface)",
             source: "UCMS–001.4 Optical Deprivation & Troxler Fading Protocol",
@@ -382,12 +410,12 @@
             practice_prompt: "Watch the flame's upward stillness. Name one rigid worry you are ready to release today.",
             tmr_cue: "Steady flame, quiet mind; transform tension into warmth for others."
           }
-        ]
+        )
       },
       {
         pack_name: "6. Divination Atlas — Functional Clusters & Ethics (Appendix E)",
         category: "Cross-Cultural Uncertainty Technology (TIER S)",
-        entries: [
+        entries: new Array(
           {
             term: "Core Formula: Uncertainty + Constraint + Symbol + Interpretation + Action",
             source: "The Divination Atlas · Sections 1, 10 & Appendix E",
@@ -395,14 +423,43 @@
             practice_prompt: "Which cluster matches your situation right now (Decision, Timing, or Reframing)—and what action remains yours?",
             tmr_cue: "This symbol offers one way to think; it is guidance, not command or destiny."
           }
-        ]
+        )
       }
-    ];
-    let allPacks = [...BUILTIN_PACKS];
+    );
+    let allPacks = new Array(...BUILTIN_PACKS);
     let currentPackIdx = 0;
     let currentEntryIdx = 0;
     let dialAngle = 0;
     let pulsePhase = 0;
+    let plainMode = true;
+
+    function toggleVocabMode() {
+      plainMode = !plainMode;
+      const btn = document.getElementById("vocab-btn");
+      btn.textContent = plainMode ? "Mode: Plain English" : "Mode: Tradition & Philology";
+      btn.classList.toggle("active", plainMode);
+
+      document.getElementById("app-title").textContent = plainMode
+        ? "ORACLE ASTROLABE v2.1 // REFLECTIVE DECISION & PATTERN ATLAS"
+        : "ORACLE ASTROLABE v2.1 // CONTEMPLATIVE & DIVINATION ATLAS";
+      document.getElementById("epistemic-badge").textContent = plainMode
+        ? "REFLECTIVE DECISION TOOL (NON-PREDICTIVE)"
+        : "TIER S · HYPOTHESIS A (MIRROR & LANTERN, NOT SOURCE)";
+      document.getElementById("hdr-dial").textContent = plainMode ? "1. Alignment Dial & Crosshairs" : "1. Heaven Dial & Crosshairs";
+      document.getElementById("hdr-pack").textContent = plainMode ? "4. Active Perspective / Tradition Ring Pack" : "4. Active Tradition / Elemental Ring Pack";
+      document.getElementById("hdr-atlas").textContent = plainMode ? "Cross-Cultural Pattern & Decision Systems Library" : "Divination Atlas Live Search (Gist Taxonomy → Heaven Dial)";
+      document.getElementById("hdr-practice").textContent = plainMode ? "5. Four-Step Clarity Protocol" : "5. Four-Movement Practice (Lectio → Meditatio → Oratio → Anastasis)";
+      document.getElementById("lbl-m1").textContent = plainMode ? "STEP 1 · FOCUS — NAME THE DECISION OR UNCERTAINTY" : "MOVEMENT I · LECTIO / FOCUS — NAME THE UNCERTAINTY OR QUESTION";
+      document.getElementById("lbl-m2").textContent = plainMode ? "STEP 2 · CONCRETE FACTS (WHAT IS KNOWN & IN CONTROL)" : "MOVEMENT II · HOROS (WHAT IS PRESENT & KNOWN NOW)";
+      document.getElementById("lbl-m3").textContent = plainMode ? "STEP 3 · UNVERIFIED NOISE (ASSUMPTIONS TO RELEASE)" : "MOVEMENT III · DIABOLOS (PROJECTIONS TO RELEASE)";
+      document.getElementById("lbl-m4").textContent = plainMode ? "STEP 4 · NEXT GROUNDED ACTION (REVERSIBLE STEP NOW)" : "MOVEMENT IV · ANASTASIS — ONE GROUNDED ACTION RIGHT NOW";
+      document.getElementById("hdr-share").textContent = plainMode ? "6. Constructive Impact & Outward Value" : "6. Agape / Karuṇā — Sharing Coherence";
+      document.getElementById("lbl-share").textContent = plainMode ? "HOW CAN THIS CLARITY HELP SOMEONE ELSE TODAY?" : "HOW CAN THIS CLARITY SERVE ANOTHER PERSON TODAY?";
+
+      rotateDial(0);
+      drawAstrolabe();
+      updateBlossom();
+    }
 
     function drawAstrolabe() {
       const c = document.getElementById("astrolabe-canvas");
@@ -416,7 +473,7 @@
       ctx.strokeRect(14, 14, W - 28, H - 28);
       ctx.fillStyle = "#64748b";
       ctx.font = "9px monospace";
-      ctx.fillText("EARTH PLATE // HOROS (PRESENT BOUNDARY)", 22, 26);
+      ctx.fillText(plainMode ? "GROUND FRAME // PRESENT BOUNDARY" : "EARTH PLATE // HOROS (PRESENT BOUNDARY)", 22, 26);
 
       ctx.save();
       ctx.translate(cx, cy);
@@ -462,27 +519,20 @@
 
     function rotateDial(deg) {
       dialAngle = (dialAngle + deg + 360) % 360;
-      document.getElementById("dial-deg").textContent = `${dialAngle}° · HOROS LOCKED`;
+      const suffix = plainMode ? "BOUNDARY LOCKED" : "HOROS LOCKED";
+      document.getElementById("dial-deg").textContent = `${dialAngle}° · ${suffix}`;
       drawAstrolabe();
     }
 
-    let audioCtx = null;
-    let leftOsc = null, rightOsc = null, noiseNode = null, masterGain = null;
+    let audioCtx = null, leftOsc = null, rightOsc = null, noiseNode = null, masterGain = null;
 
-    function toggleEntrainment() {
-      if (audioCtx) {
-        stopEntrainment();
-      } else {
-        startEntrainment();
-      }
-    }
+    function toggleEntrainment() { audioCtx ? stopEntrainment() : startEntrainment(); }
 
     function startEntrainment() {
       stopEntrainment();
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
       audioCtx = new AudioContextClass();
-
       const mode = document.getElementById("entrain-mode").value;
       const vol = (Number(document.getElementById("entrain-gain").value) || 14) / 250;
 
@@ -494,25 +544,16 @@
       const merger = audioCtx.createChannelMerger(2);
       leftOsc = audioCtx.createOscillator();
       rightOsc = audioCtx.createOscillator();
-      leftOsc.type = "sine";
-      rightOsc.type = "sine";
+      leftOsc.type = "sine"; rightOsc.type = "sine";
 
-      if (mode === "alpha") {
-        leftOsc.frequency.value = 216;
-        rightOsc.frequency.value = 226;
-      } else if (mode === "theta") {
-        leftOsc.frequency.value = 180;
-        rightOsc.frequency.value = 186;
-      } else {
-        leftOsc.frequency.value = 174;
-        rightOsc.frequency.value = 174.5;
-      }
+      if (mode === "alpha") { leftOsc.frequency.value = 216; rightOsc.frequency.value = 226; }
+      else if (mode === "theta") { leftOsc.frequency.value = 180; rightOsc.frequency.value = 186; }
+      else { leftOsc.frequency.value = 174; rightOsc.frequency.value = 174.5; }
 
       leftOsc.connect(merger, 0, 0);
       rightOsc.connect(merger, 0, 1);
       merger.connect(masterGain);
-      leftOsc.start();
-      rightOsc.start();
+      leftOsc.start(); rightOsc.start();
 
       const bufSize = audioCtx.sampleRate * 2;
       const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
@@ -553,8 +594,8 @@
       const st = document.getElementById("entrain-status");
       if (st) { st.textContent = "OFF"; st.style.color = "var(--muted)"; }
     }
-    let activeTimer = null;
-    let tickCount = 0;
+
+    let activeTimer = null, tickCount = 0;
 
     function stopAllTimers() {
       if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
@@ -569,15 +610,9 @@
       const step = () => {
         const mod = tickCount % 14;
         const el = document.getElementById("timer-readout");
-        if (mod < 4) {
-          el.textContent = `INHALE ${4 - mod}s`;
-          pulsePhase += 0.35;
-        } else if (mod < 8) {
-          el.textContent = `HOLD ${8 - mod}s`;
-        } else {
-          el.textContent = `EXHALE ${14 - mod}s`;
-          pulsePhase -= 0.23;
-        }
+        if (mod < 4) { el.textContent = `INHALE ${4 - mod}s`; pulsePhase += 0.35; }
+        else if (mod < 8) { el.textContent = `HOLD ${8 - mod}s`; }
+        else { el.textContent = `EXHALE ${14 - mod}s`; pulsePhase -= 0.23; }
         drawAstrolabe();
         tickCount++;
       };
@@ -589,15 +624,11 @@
       stopAllTimers();
       let rem = seconds;
       const step = () => {
-        const m = Math.floor(rem / 60);
-        const s = String(rem % 60).padStart(2, "0");
-        document.getElementById("timer-readout").textContent = `SOFT-GAZE ${m}:${s}`;
+        const m = Math.floor(rem / 60), s = String(rem % 60).padStart(2, "0");
+        document.getElementById("timer-readout").textContent = `FOCUS ${m}:${s}`;
         pulsePhase += 0.15;
         drawAstrolabe();
-        if (rem <= 0) {
-          stopAllTimers();
-          document.getElementById("timer-readout").textContent = "GAZE COMPLETE";
-        }
+        if (rem <= 0) { stopAllTimers(); document.getElementById("timer-readout").textContent = "COMPLETE"; }
         rem--;
       };
       step();
@@ -608,7 +639,6 @@
       document.body.classList.toggle("low-lux");
       document.getElementById("lowlux-btn").classList.toggle("active");
     }
-
     function populatePackDropdown() {
       const sel = document.getElementById("pack-select");
       sel.innerHTML = allPacks.map((p, idx) => `<option value="${idx}">${p.pack_name}</option>`).join("");
@@ -649,12 +679,13 @@
         <div class="lex-title">${item.term}</div>
         <div class="lex-terms">${item.source}</div>
         <div class="lex-body">${item.teaching}</div>
-        <div class="lex-body" style="color:#cbd5e1;"><strong>Practice Prompt:</strong> ${item.practice_prompt}</div>
-        <div class="lex-tmr">TMR CUE: "${item.tmr_cue}"</div>
+        <div class="lex-body" style="color:#cbd5e1;"><strong>Reflection Prompt:</strong> ${item.practice_prompt}</div>
+        <div class="lex-tmr">ANCHOR CUE: "${item.tmr_cue}"</div>
       `;
     }
+
     const ATLAS_GIST_URL = "https://githubusercontent.com";
-    let atlasEntries = [];
+    let atlasEntries = new Array();
 
     async function fetchDivinationAtlas() {
       const badge = document.getElementById("atlas-count");
@@ -667,20 +698,20 @@
           const lines = sections[i].split("\n");
           const title = lines[0].trim();
           const body = lines.slice(1).join("\n");
-          const cls = (body.match(/\*\*Class:\*\*\s*(.+)/) || [])[1] || "Comparative System";
-          const sig = (body.match(/\*\*Signal source:\*\*\s*(.+)/) || [])[1] || "Symbolic pattern";
-          const sub = (body.match(/\*\*Substrate:\*\*\s*(.+)/) || [])[1] || "Ritual medium";
-          const fn = (body.match(/\*\*Core function:\*\*\s*(.+)/) || [])[1] || "";
-          const fail = (body.match(/\*\*Failure modes:\*\*\s*([\s\S]*?)(?:\n\*\*|$)/) || [])[1]?.replace(/\n-\s*/g, ", ").replace(/^,\s*/, "") || "Projection & authority inflation";
+          const cls = (body.match(/\*\*Class:\*\*\s*(.+)/) || new Array())[1] || "Comparative System";
+          const sig = (body.match(/\*\*Signal source:\*\*\s*(.+)/) || new Array())[1] || "Symbolic pattern";
+          const sub = (body.match(/\*\*Substrate:\*\*\s*(.+)/) || new Array())[1] || "Ritual medium";
+          const fn = (body.match(/\*\*Core function:\*\*\s*(.+)/) || new Array())[1] || "";
+          const fail = (body.match(/\*\*Failure modes:\*\*\s*([\s\S]*?)(?:\n\*\*|$)/) || new Array())[1]?.replace(/\n-\s*/g, ", ").replace(/^,\s*/, "") || "Projection & authority inflation";
           atlasEntries.push({
             term: `${title} (${cls})`,
-            source: `The Divination Atlas · Substrate: ${sub}`,
-            teaching: `${fn} Signal source: ${sig}. Watch failure modes: ${fail}.`,
-            practice_prompt: `Using ${title} strictly as a reflective mirror (Appendix E), what assumption or angle does this surface for your current Horos?`,
-            tmr_cue: `Uncertainty -> Ritualized Signal (${title}) -> Meaning -> Sovereign Choice.`
+            source: `Pattern & Decision Library · Medium: ${sub}`,
+            teaching: `${fn} Mechanism: ${sig}. Cognitive traps to avoid: ${fail}.`,
+            practice_prompt: `Using ${title} strictly as a structured thinking lens, what unexamined assumption does this highlight in your current situation?`,
+            tmr_cue: `Uncertainty -> Structured Lens (${title}) -> Insight -> Sovereign Choice.`
           });
         }
-        badge.textContent = `${atlasEntries.length} ATLAS SYSTEMS LIVE`;
+        badge.textContent = `${atlasEntries.length} FRAMEWORKS LIVE`;
         filterDivinationAtlas();
       } catch (_) {
         badge.textContent = "OFFLINE CACHE";
@@ -700,12 +731,12 @@
       const sel = document.getElementById("atlas-results");
       const entry = atlasEntries[Number(sel?.value)];
       if (!entry) return;
-      let atlasPackIdx = allPacks.findIndex(p => p.pack_name.startsWith("Live Divination Atlas"));
+      let atlasPackIdx = allPacks.findIndex(p => p.pack_name.startsWith("Loaded Framework"));
       if (atlasPackIdx === -1) {
-        allPacks.push({ pack_name: "Live Divination Atlas (Loaded System)", category: "Divination Atlas · Tier S", entries: [entry] });
+        allPacks.push({ pack_name: "Loaded Framework (Pattern Library)", category: "Comparative Pattern Lens", entries: new Array(entry) });
         atlasPackIdx = allPacks.length - 1;
       } else {
-        allPacks[atlasPackIdx].entries = [entry];
+        allPacks[atlasPackIdx].entries = new Array(entry);
       }
       currentPackIdx = atlasPackIdx;
       currentEntryIdx = 0;
@@ -725,7 +756,7 @@
           if (!data.pack_name || !Array.isArray(data.entries) || !data.entries.length) {
             throw new Error("Pack must include 'pack_name' and a non-empty 'entries' array.");
           }
-          allPacks.push({ pack_name: data.pack_name, category: data.category || "Custom User Tradition", entries: data.entries });
+          allPacks.push({ pack_name: data.pack_name, category: data.category || "Custom Ring Pack", entries: data.entries });
           currentPackIdx = allPacks.length - 1;
           currentEntryIdx = 0;
           populatePackDropdown();
@@ -740,10 +771,16 @@
 
     function downloadBlankPack() {
       const template = {
-        pack_name: "My Custom Contemplative / Elemental Pack",
-        category: "Custom Tradition (TIER S)",
-        epistemic_note: "Mirror & Lantern, Not Source",
-        entries: [{ term: "Core Term", source: "Primary Text", teaching: "Core principle.", practice_prompt: "Reflective question.", tmr_cue: "Return phrase." }]
+        pack_name: "Custom Decision / Contemplative Ring Pack",
+        category: "Custom Perspective Pack",
+        epistemic_note: "Reflective Mirror & Lantern, Non-Predictive",
+        entries: new Array({
+          term: "Core Lens Name",
+          source: "Reference or Framework",
+          teaching: "Core insight or operating rule.",
+          practice_prompt: "Reflective question for the user.",
+          tmr_cue: "Grounding anchor phrase."
+        })
       };
       const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -753,31 +790,83 @@
       a.click();
       URL.revokeObjectURL(url);
     }
+    const STORAGE_KEY = "oracle_astrolabe_session_v2_1";
 
-    function updateBlossom() {
+    function saveSessionData() {
+      const state = {
+        topic: document.getElementById("in-topic").value,
+        horos: document.getElementById("in-horos").value,
+        diabolos: document.getElementById("in-diabolos").value,
+        step: document.getElementById("in-step").value,
+        share: document.getElementById("in-share").value,
+        packIdx: currentPackIdx,
+        entryIdx: currentEntryIdx
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function restoreSessionData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (s.topic) document.getElementById("in-topic").value = s.topic;
+        if (s.horos) document.getElementById("in-horos").value = s.horos;
+        if (s.diabolos) document.getElementById("in-diabolos").value = s.diabolos;
+        if (s.step) document.getElementById("in-step").value = s.step;
+        if (s.share) document.getElementById("in-share").value = s.share;
+      } catch (_) {}
+    }
+
+    function clearSessionData() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      document.getElementById("in-topic").value = "";
+      document.getElementById("in-horos").value = "";
+      document.getElementById("in-diabolos").value = "";
+      document.getElementById("in-step").value = "";
+      document.getElementById("in-share").value = "";
+      updateBlossom();
+    }
+
+    function handlePracticeInput() {
+      saveSessionData();
+      updateBlossom();
+    }
+
+    async function computeSHA256(text) {
+      if (!window.crypto || !crypto.subtle) return "unavailable";
+      const buf = new TextEncoder().encode(text);
+      const hash = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function updateBlossom() {
       const pack = allPacks[currentPackIdx] || allPacks[0];
       const item = pack.entries[currentEntryIdx] || pack.entries[0];
       const topic = document.getElementById("in-topic").value.trim() || "Present-Moment Clarity & Grounding";
-      const horos = document.getElementById("in-horos").value.trim() || "Breath, immediate presence, and concrete facts within reach today.";
-      const step = document.getElementById("in-step").value.trim() || "Take one calm, faithful action within today's Horos.";
-      const share = document.getElementById("in-share").value.trim() || "Offer patient listening, clarity, and encouragement to someone nearby.";
+      const horos = document.getElementById("in-horos").value.trim() || "Concrete facts and resources within reach today.";
+      const step = document.getElementById("in-step").value.trim() || "Take one calm, reversible action within today's boundary.";
+      const share = document.getElementById("in-share").value.trim() || "Offer patient listening, clarity, and support to someone nearby.";
 
-      document.getElementById("blossom-preview").textContent = [
-        `# ORACLE BLOSSOM CARD // ${item.term.toUpperCase()}`,
-        `> **Pack:** ${pack.pack_name} (${pack.category})`,
-        `> **Epistemic Boundary:** TIER S / Hypothesis A (Mirror & Lantern, Not Source)\n`,
-        `### 1. Contemplative & Philological Anchor`,
-        `- **Source:** ${item.source}`,
-        `- **Teaching:** ${item.teaching}`,
-        `- **Practice Prompt:** ${item.practice_prompt}\n`,
-        `### 2. Present Horizon (Horos) & Grounded Action (Anastasis)`,
+      const bodyLines = new Array(
+        `# REFLECTIVE CLARITY CARD // ${item.term.toUpperCase()}`,
+        `> **Ring Pack:** ${pack.pack_name} (${pack.category})`,
+        `> **Guardrail:** Reflective Decision Instrument (Non-Predictive)\n`,
+        `### 1. Perspective Anchor`,
+        `- **Reference:** ${item.source}`,
+        `- **Core Principle:** ${item.teaching}`,
+        `- **Prompt:** ${item.practice_prompt}\n`,
+        `### 2. Present Facts & Next Action`,
         `- **Focus:** ${topic}`,
-        `- **What Is Present:** ${horos}`,
-        `- **Next Faithful Step:** ${step}\n`,
-        `### 3. Outward Offering (Sharing Coherence — Agape / Karuṇā)`,
-        `- **Service to Another:** ${share}`,
-        `- **TMR Return Cue:** "${item.tmr_cue}"`
-      ].join("\n");
+        `- **Known Facts:** ${horos}`,
+        `- **Grounded Next Step:** ${step}\n`,
+        `### 3. Constructive Impact`,
+        `- **Value to Others:** ${share}`,
+        `- **Anchor Cue:** "${item.tmr_cue}"`
+      ).join("\n");
+
+      const digest = await computeSHA256(bodyLines);
+      document.getElementById("blossom-preview").textContent = `${bodyLines}\n\n---\nPROVENANCE-TAG: sha256:${digest}`;
     }
 
     function copyBlossom() {
@@ -791,11 +880,12 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Oracle_Blossom_${new Date().toISOString().slice(0, 10)}.md`;
+      a.download = `Astrolabe_Clarity_Card_${new Date().toISOString().slice(0, 10)}.md`;
       a.click();
       URL.revokeObjectURL(url);
     }
 
+    restoreSessionData();
     populatePackDropdown();
     renderEntry();
     updateBlossom();
@@ -804,25 +894,25 @@
   </script>
   <script>
 (function initFourceScriptGatesBridge() {
-  const PACKS_ROOT = "https://github.io";
+  const GATES_ROOT = "https://github.io";
+  const OBSERVATORY_ROOT = "https://github.io";
   const REMOTE_CATALOG = {
-    pentacle: PACKS_ROOT + "fource-pentacle.pack.json",
-    "seven-gates": PACKS_ROOT + "seven-liturgical-gates.pack.json"
+    pentacle: GATES_ROOT + "fource-pentacle.pack.json",
+    "seven-gates": GATES_ROOT + "seven-liturgical-gates.pack.json",
+    "fource-a": OBSERVATORY_ROOT + "fource-a.pack.json"
   };
 
   function adaptRingPackSchema(payload) {
-    if (payload && Array.isArray(payload.entries) && payload.pack_name) {
-      return payload;
-    }
-    const sectors = Array.isArray(payload?.sectors) ? payload.sectors : [];
+    if (payload && Array.isArray(payload.entries) && payload.pack_name) return payload;
+    const sectors = Array.isArray(payload?.sectors) ? payload.sectors : new Array();
     return {
-      pack_name: payload?.title || payload?.packId || "Script-Gate Ring Pack",
-      category: payload?.tradition || "Fource Script-Gates · Tier S",
+      pack_name: payload?.title || payload?.packId || "Remote Ring Pack",
+      category: payload?.tradition || "Fource Ecosystem · Ring Pack",
       entries: sectors.map((sec) => ({
         term: `${sec.glyph ? sec.glyph + " · " : ""}${sec.name} (${sec.operation || "Gate"})`,
-        source: payload?.title || "Fource Script-Gates",
+        source: payload?.title || "Fource Ring Pack",
         teaching: sec.prompt || "",
-        practice_prompt: `Reflect on "${sec.operation || sec.name}" within your present Horos without overclaiming.`,
+        practice_prompt: `Reflect on "${sec.operation || sec.name}" within your present boundary without overclaiming.`,
         tmr_cue: sec.boundary || "Close the gate cleanly and return to ordinary life."
       }))
     };
@@ -834,7 +924,6 @@
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const adapted = adaptRingPackSchema(await response.json());
       if (!adapted.entries.length) throw new Error("No entries found in pack");
-
       allPacks.push(adapted);
       currentPackIdx = allPacks.length - 1;
       currentEntryIdx = 0;
@@ -843,28 +932,30 @@
       renderEntry();
       updateBlossom();
     } catch (err) {
-      console.error("[Script-Gates Remote Bridge]", err);
+      console.error("[Remote Ring Pack Bridge]", err);
     }
   }
 
-  // Mount quick-load buttons next to "Next Ring →"
   const nextRingBtn = document.querySelector('button[onclick="nextEntry()"]');
   if (nextRingBtn && nextRingBtn.parentElement) {
+    const fourceABtn = document.createElement("button");
+    fourceABtn.textContent = "+ Fource-A";
+    fourceABtn.onclick = () => fetchAndMountPack(REMOTE_CATALOG["fource-a"]);
+
     const pentacleBtn = document.createElement("button");
     pentacleBtn.textContent = "+ Pentacle (5)";
     pentacleBtn.onclick = () => fetchAndMountPack(REMOTE_CATALOG.pentacle);
 
     const sevenGatesBtn = document.createElement("button");
-    sevenGatesBtn.textContent = "+ 7 Liturgical Gates";
+    sevenGatesBtn.textContent = "+ 7 Gates";
     sevenGatesBtn.onclick = () => fetchAndMountPack(REMOTE_CATALOG["seven-gates"]);
 
-    nextRingBtn.parentElement.append(pentacleBtn, sevenGatesBtn);
+    nextRingBtn.parentElement.append(fourceABtn, pentacleBtn, sevenGatesBtn);
   }
 
-  // Handle ?pack=pentacle | ?pack=seven-gates | ?packUrl=https://...
   const searchParams = new URLSearchParams(window.location.search);
   const resolvedUrl = REMOTE_CATALOG[searchParams.get("pack")] || searchParams.get("packUrl");
-  if (resolvedUrl && resolvedUrl.startsWith("https://thefourceprinciples.github.io/fource-script-gates/")) {
+  if (resolvedUrl && resolvedUrl.startsWith("https://github.io")) {
     fetchAndMountPack(resolvedUrl);
   }
 })();
